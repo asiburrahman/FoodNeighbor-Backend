@@ -1,4 +1,5 @@
 const express = require('express');
+require('dns').setServers(['8.8.8.8', '8.8.4.4']); // Force Google DNS to bypass local ISP SRV blocking
 const cors = require('cors');
 const app = express();
 const { MongoClient, ServerApiVersion } = require('mongodb');
@@ -6,6 +7,7 @@ require('dotenv').config();
 
 const { verifyAccessToken, verifyTokenEmail } = require('./middleware/auth');
 const foodRoutes = require('./routes/foodRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const port = process.env.PORT || 3000;
 
@@ -29,9 +31,11 @@ async function run() {
     // await client.connect();
     
     const foodCollection = client.db('foodShare').collection('food');
+    const otpCollection = client.db('foodShare').collection('otps');
 
     // Initialize routes
     foodRoutes(app, foodCollection, verifyAccessToken, verifyTokenEmail);
+    authRoutes(app, otpCollection);
 
   } finally {
     // Ensures that the client will close when you finish/error
