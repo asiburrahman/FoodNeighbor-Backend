@@ -32,10 +32,11 @@ async function run() {
     
     const foodCollection = client.db('foodShare').collection('food');
     const otpCollection = client.db('foodShare').collection('otps');
+    const passwordHistoryCollection = client.db('foodShare').collection('passwordHistory');
 
     // Initialize routes
     foodRoutes(app, foodCollection, verifyAccessToken, verifyTokenEmail);
-    authRoutes(app, otpCollection);
+    authRoutes(app, otpCollection, passwordHistoryCollection);
 
   } finally {
     // Ensures that the client will close when you finish/error
