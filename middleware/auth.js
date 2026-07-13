@@ -1,13 +1,20 @@
 const admin = require("firebase-admin");
 require('dotenv').config();
 
-const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('utf-8');
-const serviceAccount = JSON.parse(decoded);
-
-//Jwt Verify Token
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
-});
+// Initialize Firebase Admin safely — won't crash server if env var is missing
+try {
+  if (!process.env.FB_SERVICE_KEY) {
+    throw new Error('FB_SERVICE_KEY environment variable is not set.');
+  }
+  const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('utf-8');
+  const serviceAccount = JSON.parse(decoded);
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+  });
+  console.log('Firebase Admin initialized successfully.');
+} catch (err) {
+  console.error('Firebase Admin initialization failed:', err.message);
+}
 
 const verifyAccessToken = async (req, res, next) => {
   const authHeader = req.headers?.authorization;
