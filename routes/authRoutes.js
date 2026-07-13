@@ -2,9 +2,9 @@ const nodemailer = require('nodemailer');
 const bcrypt = require('bcrypt');
 const admin = require('firebase-admin');
 
-module.exports = function(app, otpCollection, passwordHistoryCollection) {
+module.exports = function (app, otpCollection, passwordHistoryCollection) {
 
-let transporter = null;
+  let transporter = null;
   if (process.env.SMTP_EMAIL && process.env.SMTP_PASS) {
     transporter = nodemailer.createTransport({
       service: 'gmail',
@@ -22,7 +22,7 @@ let transporter = null;
   app.post("/send-otp", async (req, res) => {
     let { email } = req.body;
     email = normalizeEmail(email);
-    
+
     if (!email) {
       return res.status(400).send({ message: "Email is required" });
     }
@@ -92,7 +92,7 @@ let transporter = null;
       if (!persist) {
         await otpCollection.deleteOne({ email: email });
       }
-      
+
       res.send({ success: true, message: "OTP Validated Successfully" });
 
     } catch (error) {
