@@ -49,7 +49,7 @@ module.exports = function (app, otpCollection, passwordHistoryCollection) {
       console.log(`[DEV OTP Fallback] OTP for ${email}: ${otp}`);
 
       if (process.env.SMTP_EMAIL && process.env.SMTP_PASS) {
-        transporter.sendMail({
+        await transporter.sendMail({
           from: `"FoodNeighbor Auth" <${process.env.SMTP_EMAIL}>`,
           to: email,
           subject: "Your Registration OTP Code",
@@ -131,7 +131,7 @@ module.exports = function (app, otpCollection, passwordHistoryCollection) {
       console.log(`[DEV OTP Reset Fallback] OTP for ${email}: ${otp}`);
 
       if (process.env.SMTP_EMAIL && process.env.SMTP_PASS) {
-        transporter.sendMail({
+        await transporter.sendMail({
           from: `"FoodNeighbor Auth" <${process.env.SMTP_EMAIL}>`,
           to: email,
           subject: "Your Password Reset OTP Code",

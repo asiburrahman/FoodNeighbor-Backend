@@ -1,5 +1,13 @@
 const express = require('express');
-require('dns').setServers(['8.8.8.8', '8.8.4.4']); // Force Google DNS to bypass local ISP SRV blocking
+const dns = require('dns');
+// Force Google DNS to bypass local ISP SRV blocking
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+// Disable Nodemailer's internal Resolver constructor to force fallback to global dns module (which honors setServers)
+delete dns.Resolver;
+// Disable IPv6 resolution to avoid 21s connection timeout hangs in environments with unrouted IPv6
+dns.resolve6 = (hostname, callback) => {
+  setImmediate(() => callback(new Error('IPv6 resolution disabled')));
+};
 const cors = require('cors');
 const app = express();
 const { MongoClient, ServerApiVersion } = require('mongodb');
